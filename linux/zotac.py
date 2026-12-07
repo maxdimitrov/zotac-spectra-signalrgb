@@ -4,7 +4,8 @@
 Talks to the controller over the NVIDIA driver's I2C buses (/dev/i2c-N, address
 0x49), with the same packets the SignalRGB plugin sends. The card keeps what it
 is given through power loss, so one command is enough: nothing has to keep
-running. Every setting goes to all four areas, in both the active and the idle
+running. Every setting goes to all five areas (four on the card plus
+the external ARGB header), in both the active and the idle
 config (the controller switches between them on its own).
 
 Each write is most likely stored in the controller's flash, so zotac reads the
@@ -34,7 +35,8 @@ REG = 0xA0
 I2C_RDWR = 0x0707
 I2C_M_RD = 0x0001
 
-AREAS = {0: "side stripes", 1: "side logo", 2: "backplate stripes", 3: "backplate logo"}
+AREAS = {0: "side stripes", 1: "side logo", 2: "backplate stripes", 3: "backplate logo",
+         4: "external ARGB"}  # the card's 3-pin 5V header (support bracket)
 STATES = (1, 0)  # active, idle
 MODES = {"static": 0x00, "slide": 0x07, "rainbow": 0x08}
 RAINBOW_COLOUR = (0xFF, 0x00, 0x00)  # the card uses its own colours; this is never shown
@@ -71,7 +73,7 @@ def build_packet(rgb, area, state, mode, speed=DEFAULT_SPEED, forward=True, on=T
     p = [0] * 30
     p[0] = 0x01 if on else 0x00   # on
     p[4] = state                  # 1 = active config, 0 = idle config
-    p[5] = area                   # 0-3, syncMode off
+    p[5] = area                   # 0-4, syncMode off
     p[6] = mode
     p[7], p[8], p[9] = rgb        # colour1
     p[10] = speed                 # 0x00-0x64

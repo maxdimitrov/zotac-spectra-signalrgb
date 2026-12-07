@@ -92,7 +92,8 @@ zotac dump                        # what the card has stored
 ```
 
 It finds the controller by its id (`N666E-1017`, on NVIDIA I2C adapter 1),
-writes all four areas in both the active and idle configs, and skips any that
+writes all four areas plus the card's external ARGB header (a support
+bracket, say) in both the active and idle configs, and skips any that
 already hold the setting, to spare the flash. Pure Python 3, no dependencies;
 needs the `i2c-dev` module. Tests: `cd linux && python3 -m unittest test_zotac`.
 
