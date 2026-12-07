@@ -15,6 +15,7 @@ i2c-dev module. Pure Python, no dependencies.
 
   zotac static 009bde              one colour, all areas
   zotac slide ff0040 --speed 30    the card's Slide effect
+  zotac rainbow --speed 30         the card's moving rainbow
   zotac off                        lights off (stored black)
   zotac dump                       print the stored configs
   zotac id                         find the controller and print its id
@@ -35,7 +36,8 @@ I2C_M_RD = 0x0001
 
 AREAS = {0: "side stripes", 1: "side logo", 2: "backplate stripes", 3: "backplate logo"}
 STATES = (1, 0)  # active, idle
-MODES = {"static": 0x00, "slide": 0x07}
+MODES = {"static": 0x00, "slide": 0x07, "rainbow": 0x08}
+RAINBOW_COLOUR = (0xFF, 0x00, 0x00)  # the card uses its own colours; this is never shown
 MODE_NAMES = {v: k for k, v in MODES.items()}
 DEFAULT_SPEED = 20  # the plugin's default Card Effect Speed
 
@@ -220,6 +222,9 @@ def main(argv=None):
     s.add_argument("colour", type=colour_arg, help="hex, e.g. 009bde")
     s.add_argument("--speed", type=speed_arg, default=DEFAULT_SPEED, help="1-100, default 20")
     s.add_argument("--reverse", action="store_true", help="flow the other way")
+    s = sub.add_parser("rainbow", help="the card's moving rainbow, in its own colours")
+    s.add_argument("--speed", type=speed_arg, default=DEFAULT_SPEED, help="1-100, default 20")
+    s.add_argument("--reverse", action="store_true", help="flow the other way")
     sub.add_parser("off", help="lights off")
     sub.add_parser("dump", help="print the stored configs")
     sub.add_parser("id", help="print the bus and controller id")
@@ -231,6 +236,8 @@ def main(argv=None):
             apply(c, args.colour, MODES["static"], DEFAULT_SPEED, True)
         elif args.cmd == "slide":
             apply(c, args.colour, MODES["slide"], args.speed, not args.reverse)
+        elif args.cmd == "rainbow":
+            apply(c, RAINBOW_COLOUR, MODES["rainbow"], args.speed, not args.reverse)
         elif args.cmd == "off":
             apply(c, (0, 0, 0), MODES["static"], DEFAULT_SPEED, True)
         elif args.cmd == "dump":

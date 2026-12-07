@@ -85,6 +85,7 @@ ln -s "$PWD/linux/zotac.py" ~/.local/bin/zotac
 
 zotac slide 009bde                # the card's Slide effect, one colour
 zotac slide ff0040 --speed 40 --reverse
+zotac rainbow --speed 30          # the card's moving rainbow
 zotac static 009bde
 zotac off
 zotac dump                        # what the card has stored
