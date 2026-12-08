@@ -72,6 +72,35 @@ same card.
   PCI ids and the controller id (`N666E-1017`) and leaves any other card alone.
 - Don't run FireStorm at the same time; both would write to the controller.
 
+## Linux
+
+SignalRGB doesn't run on Linux. [`linux/zotac.py`](linux/zotac.py) sets the
+card from the command line instead, through the NVIDIA driver's I2C buses, with
+the same packets the plugin sends. The card keeps the setting through power
+loss, so nothing has to keep running.
+
+```
+sudo usermod -aG i2c $USER        # then log out and in (Arch: group i2c)
+ln -s "$PWD/linux/zotac.py" ~/.local/bin/zotac
+
+zotac slide 009bde                # the card's Slide effect, one colour
+zotac slide ff0040 --speed 40 --reverse
+zotac rainbow --speed 30          # the card's moving rainbow
+zotac static 009bde
+zotac off
+zotac dump                        # what the card has stored
+```
+
+It finds the controller by its id (`N666E-1017`, on NVIDIA I2C adapter 1),
+writes all four areas plus the card's external ARGB header (a support
+bracket, say) in both the active and idle configs, and skips any that
+already hold the setting, to spare the flash. Pure Python 3, no dependencies;
+needs the `i2c-dev` module. Tests: `cd linux && python3 -m unittest test_zotac`.
+
+If you switch between Windows and Linux, set the plugin's **Shutdown Color** to
+something other than black: SignalRGB writes it when Windows shuts down, and the
+card shows it under Linux until you run `zotac`.
+
 ## How it works
 
 The SPECTRA 2.0 controller sits on the card's I2C bus behind NVIDIA's DDC port 1
